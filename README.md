@@ -119,14 +119,43 @@ start and end where they really did, and every night in between is at a real nig
 Ryanair's real rotations are one valid answer, so the model can't need more aircraft; it needs
 under 1% fewer. Where several aircraft were waiting, any of them could take the next flight
 (Ryanair picks by crew and maintenance), so those turns can't be compared tail by tail (about
-half match). Other days (3, 10, 20, 24 Sep) give the same picture. Passengers are 189 seats × 94%.
+half match). 13 other tests (4 more September days, 7 in June 2025 peak summer, 4- and 7-day
+stretches; `scripts/validation_days.py`) give the same picture: never more aircraft, at most 0.9% fewer. Passengers are 189 seats × 94%.
 Details: `docs/ryanair_validation.md`.
 
-**Fuel at airports is the bottleneck.** On the real day at 200 $/t, with LH₂ and LNG sold only at
-the busiest N airports (kerosene everywhere), the share of flights still on kerosene is:
-5 airports 99%, 10 95%, 20 90%, 40 74%, 80 47%, all 208 28%. An aircraft can only switch if every
-airport in its day sells its fuel, and Ryanair's aircraft spread over many airports. Past about
-40 airports the turnaround takes over: with no boarding while LH₂ or LNG is loaded
-(`sequential_refuel`, Al-Timimi), aircraft with tight turns stay on kerosene. If refuelling can
-overlap boarding (`sequential_refuel: []`), kerosene falls to 38% at 80 airports and 0.4% at all.
-(`scripts/slide_figures.py`, `outputs/slides/8_fuel_at_airports.png`.)
+**LH₂ on the real network** (`scripts/lh2_results.py`, figures and tables in `outputs/slides/8*`, `9*`).
+The real day with kerosene and LH₂ aircraft, nobody aboard while LH₂ is loaded, LH₂ sold at the
+busiest N airports. Each case is compared with the all-kerosene day at the same carbon price and
+re-timing; cost of flying leaves out the carbon price (a payment, not a cost of flying).
+
+| CO₂ cut vs all kerosene | 20 airports | 40 | 80 | all 208 |
+|---|---|---|---|---|
+| 150 $/t, timetable as flown | 7% | 21% | 38% | 50% |
+| 200 $/t, timetable as flown | 10% | 26% | 50% | 68% |
+| 300 $/t, timetable as flown | 11% | 31% | 60% | 84% |
+| 200 $/t, departures up to 10 min later | 12% | 29% | 57% | 88% |
+| 200 $/t, up to 20 min later | 12% | 30% | 59% | 90% |
+
+- When LH₂ pays (`8a_carbon_price.png`): per km flown, LH₂ beats kerosene above about 149 $/t
+  (break-even; 90% of flights between about 145 and 156 $/t). At 200 $/t it's about 5% cheaper.
+  Nothing switches below about 140 $/t.
+- Airports, then turnarounds (`8b`, `8c`): with LH₂ at the 40 busiest airports, 38% of flights
+  have LH₂ at both ends and 26% switch; with LH₂ everywhere, 97% could and 68% do. Up to about
+  40 airports the limit is the airports; beyond that the longer LH₂ turns. Moving one in seven
+  departures by about 7 minutes takes the all-airport case from 68% to 88%.
+- Three scenarios (carbon price / airports / re-timing): low 150 $/t, 20, none; central 200 $/t,
+  40, ≤ 10 min; high 300 $/t, 120, ≤ 20 min. Compared with kerosene as flown today:
+
+| Scenario | CO₂ cut | Operating cost, no carbon tax | Per tonne saved | Aircraft (of which LH₂) |
+|---|---|---|---|---|
+| Low | 7% | +1.4% | ≈ 146 $ | 555 (38) |
+| Central | 29% | +5.4% (+0.77 bn a year) | ≈ 143 $ | 551 (154) |
+| High | 77% | +14.8% | ≈ 146 $ | 552 (412) |
+
+- In the central case the airline's yearly cost with the carbon price is 0.31 bn below staying
+  on kerosene (`9a_cost_waterfall.png`): it spends about 145 $ to avoid each 200 $ tonne. Every
+  scenario sits on one line of about 145 $ per tonne (`9b_cost_vs_co2.png`); with real fuel
+  curves the cost per tonne should rise for deeper cuts. Yearly figures are one September day × 365.
+- Maps of which flights go LH₂ in each scenario: `9c_map_low/central/high.png` (scenario settings go in the slide caption); `title_map_central.png` is the central map without a key, for the title slide.
+- At 250–300 $/t, with no re-timing, the airline adds aircraft (up to +54) to fit LH₂'s longer turns.
+- Illustrative numbers: placeholder aircraft data, 2050 LH₂ price, re-timing free (capped).

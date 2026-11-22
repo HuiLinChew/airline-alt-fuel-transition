@@ -55,6 +55,19 @@ neighbouring-airfield fixes and climb/taxi estimates are not needed.
 Other single days: 3 Sep 572/570, 10 Sep 556/554, Sat 20 Sep 574/571, 24 Sep 559/557
 (93–97% of aircraft kept). The model solves each in a few seconds.
 
+### June 2025 (peak summer): same method (`scripts/validation_days.py`)
+| Test | Ryanair / model aircraft |
+|---|---|
+| Wed 18 Jun, 1 day | 556 / 553 |
+| 18–21 Jun, 4 days | 473 / 472 |
+| 18–24 Jun, 7 days | 421 / 421 |
+| 4, 11, Sat 21, 25 Jun (1 day) | 567/565, 576/573, 559/554, 550/547 |
+
+All 14 tests (7 in September, 7 in June): the model needs at most 0.9% fewer aircraft than
+Ryanair used, and never more. `scripts/validation_days.py <folder with the Flights files>`
+reruns them all and saves `outputs/ryanair/validation_days.csv` and `validation_bases.csv`
+(aircraft based at each airport, Ryanair and model, every test), plotted on slide 7.
+
 Why aircraft are dropped:
 | Stretch | Short turn | Missing flight doesn't fit | Times overlap |
 |---|---|---|---|
@@ -62,8 +75,40 @@ Why aircraft are dropped:
 | 4 days | 76 | 4 | 5 |
 | 7 days | 153 | 6 | 9 |
 
-Sensitivity, 25-min turns: 1 day 473 kept (80%), 473 / 472; 4 days 300 (50%), 300 / 299;
-7 days 177 (30%), 177 / 175. Same match, much smaller samples.
+## Robustness: does the match hold when the cleaning changes?
+Each line rebuilds the data with one choice changed; the model gets the same setting.
+
+| Change | 1 day: kept, Ryanair / model | 4 days: kept, Ryanair / model | Forced next flights |
+|---|---|---|---|
+| Main (20-min turn, 5-min taxi-in) | 559, 559 / 555 | 513, 513 / 510 | 100% |
+| Taxi-in 3 min | 584, 584 / 580 | 559, 559 / 556 | 100% |
+| Taxi-in 7 min | 538, 538 / 535 | 444, 444 / 443 | 100% |
+| 25-min turn | 473, 473 / 472 | 300, 300 / 299 | 100% |
+| Other days (3, 10, 20, 24 Sep) | 556–574, 2–3 under | | 100% |
+
+The cleaning choices move how many aircraft are kept, never the match (always within 0.7%).
+June is done (above); December (winter timetable) still to do.
+
+## Can the test fail? (`scripts/ryanair_checks.py`)
+Same data (main settings), but the model is given a wrong setting:
+
+| Model setting | 1 day: Ryanair / model | 4 days: Ryanair / model |
+|---|---|---|
+| Right (20-min turn) | 559 / 555 | 513 / 510 |
+| 15-min turn (looser) | 559 / 552 | 513 / 510 |
+| 25-min turn | 559 / **597 (+7%)** | 513 / **can't fly it** |
+| 30-min turn | 559 / **665 (+19%)** | **can't fly it** |
+| 40-min turn | 559 / **776 (+39%)** | **can't fly it** |
+| Nights anywhere (no base rule) | 559 / 555 | 513 / 510 |
+| Day has to repeat | **can't fly it** | **can't fly it** |
+
+- The test has teeth: 5 minutes too long on the turn and the model needs 38 more aircraft;
+  over 4 days it can't fly the timetable at all (some aircraft can't reach a night stop in
+  time, and no new aircraft can join mid-stretch). The match comes from getting the turn right.
+- Looser turns barely help (552 vs 555), so the model isn't just exploiting slack.
+- The overnight rule doesn't bind here: the night stops are the 97 airports where Ryanair's
+  aircraft really slept, so it allows everything Ryanair did. It matters for the fuel runs.
+- A repeating day is impossible: real days don't end where they started, hence `repeat: false`.
 
 ## How to read it
 - Ryanair's real rotations are one valid answer, so the model can never need more aircraft.
@@ -74,6 +119,8 @@ Sensitivity, 25-min turns: 1 day 473 kept (80%), 473 / 472; 4 days 300 (50%), 30
   the answer is forced and the model matches 100%. Where several were waiting, any could take
   the next flight equally well (one aircraft type), so those can't be compared tail by tail.
 - It holds over a whole week, so overnight positioning between days works too.
+- Aircraft per base (where each aircraft starts the day): 92 of 95 airports match exactly (1 day);
+  STN, DUB and AGP have 1–2 fewer in the model.
 
 ## Caveats
 - Covers 72–94% of Ryanair's aircraft, not all: mostly aircraft with a turn under 20 min.
@@ -84,8 +131,8 @@ Sensitivity, 25-min turns: 1 day 473 kept (80%), 473 / 472; 4 days 300 (50%), 30
 
 ## Earlier version: OpenSky (September 2022)
 The first version (commit `6d2b6fe`, since removed) used the OpenSky flight list (Zenodo
-record 7923702, 2019–2022). It is tracked by volunteers' receivers, so airports and gate times had to be estimated: missing
-airports from where the aircraft was first or last seen, neighbouring airfields merged,
+record 7923702, 2019–2022). It is tracked by volunteers' receivers, so airports and gate
+times had to be estimated: missing airports from where the aircraft was first or last seen, neighbouring airfields merged,
 "lands at A, next takes off from B < 100 km away" read as landing at B (take-off position
 agrees 99%), gate times from tracked times plus climb and taxi. 14 Sep 2022, 25-min turns:
 406 of ~500 aircraft kept (81%), 406 / 402; 4 days 231 / 231. Replaced by EUROCONTROL because

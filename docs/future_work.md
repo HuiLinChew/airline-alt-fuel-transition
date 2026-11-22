@@ -30,11 +30,15 @@ shuttle (longest route between two hydrogen airports), in every case tested.
   EUROCONTROL gives the type of every flight.
 - Other checks: a winter day (December file from EUROCONTROL), a second airline (easyJet,
   mixed fleet), Ryanair's published utilisation and average flight length.
-- ~~**Fuel at airports on the real network**~~ Done 20 Nov on the 2025 network: kerosene share
-  99 / 95 / 90 / 74 / 47 / 28% with new fuel at the busiest 5 / 10 / 20 / 40 / 80 / all 208
-  airports (`outputs/slides/8_fuel_at_airports.png`). Two bottlenecks: fuel at airports up to
-  ~40 airports, then the turnaround (refuelling during boarding: 38% at 80, 0.4% at all). Next:
-  which airports to pick (busiest vs most-based vs chosen by the model).
+- ~~**Fuel at airports on the real network**~~ Done 20 Nov (`scripts/lh2_results.py`), LH₂ only,
+  sequential refuelling: airports × carbon price (100–300 $/t) and airports × re-timing (0/10/20
+  min) at 200 $/t. CO₂ cut, cost of flying (without carbon price) and cost per tonne saved
+  (~145–175 $/t). 30-min re-timing left out: only a few points more, and over half an hour a run
+  at 160+ airports (up to 120 airports: 13 / 31 / 59 / 76% at 20 / 40 / 80 / 120). Next: LNG
+  back in; a cost for re-timing (passengers, slots); which airports to pick. A cost-per-tonne (MAC)
+  curve by flight is flat with the placeholder aircraft (142–153 $/t for almost every flight,
+  since fuel burn is a straight line in distance for both fuels): worth drawing once Maria's
+  data gives curved fuel burn.
 - **Extra aircraft for the switch** (Hui, 20 Nov): how many more aircraft than the all-kerosene
   baseline does the best kerosene / LH₂ / LNG mix need, with new fuels at selected airports?
   Needs: which airports, how much re-timing is allowed and what it costs. First numbers on the

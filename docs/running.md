@@ -22,7 +22,9 @@ Close and reopen the terminal after installing uv. To get the latest code later:
 | Check the model works (about 10 s) | `uv run pytest` | prints `41 passed` |
 | Run one scenario | `uv run scripts/run_one.py lcc_carbon_200` | prints the results; map and schedule in `outputs/one/` |
 | Run every scenario | `uv run scripts/run_scenarios.py` | `outputs/<folder>/` and `outputs/scenario_summary.csv` |
-| Slide figures (a few minutes; needs the Ryanair data, section 4) | `uv run scripts/slide_figures.py` | `outputs/slides/` |
+| Validation on 14 days, September and June (about 15 min; needs both Flights files) | `uv run scripts/validation_days.py <folder with the Flights files>` | `outputs/ryanair/validation_*.csv` |
+| Slide figures: network map, time-space diagram, validation (a minute; needs the 1-day Ryanair data and the validation tables) | `uv run scripts/slide_figures.py` | `outputs/slides/1_*, 6_*, 7_*` |
+| LH₂ results on the real network (about an hour the first time; needs the 1-day Ryanair data) | `uv run scripts/lh2_results.py` (`--plot-only` to redraw) | `outputs/slides/8*, 9*, backup_*` |
 
 ## 3. Trying your own scenario
 

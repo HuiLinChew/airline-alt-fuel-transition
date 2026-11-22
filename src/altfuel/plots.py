@@ -12,12 +12,15 @@ import pandas as pd
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch, Patch, Polygon
 
+from . import style
 from .utils import ROOT
 
-# Soft colours, one per fuel in fuels.csv order: kerosene grey, LH2 blue, LNG green, e-methane purple
-COLOURS = ["#9aa0a6", "#5b9bd5", "#7dc383", "#a88bd4", "#f2c14e", "#e88fb0", "#4fb3bf", "#f0a35e"]
+# One colour per fuel in fuels.csv order, from altfuel.style: kerosene grey, LH2 blue,
+# methane purple (fossil LNG main shade, e-methane dark), then spares
+COLOURS = [style.AXIS, style.BLUE, style.PURPLE, style.PURPLE_INK, style.APRICOT, style.GREEN,
+           style.ROSE, style.GREY]
 BLACK, GREY, LIGHT_GREY, BACKGROUND = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
-LAND, BORDER = "#efeee9", "#d3d1cb"
+LAND, BORDER, SEA = "#E9F0EA", "#D3DED5", "#F6F8FA"   # pale sage land, sea just off white
 LAND_FILE = ROOT / "data" / "europe_outline.geojson"   # coastlines and borders (GSHHG)
 LABEL_DIRECTION = {"LHR": (-1, -0.7), "DUB": (-0.35, 1)}   # hand-placed for the dummy network
 UNITS = {"carbon_price": "USD per t CO₂", "yield_usd_per_pax_km": "USD per pax-km",
@@ -53,6 +56,29 @@ def draw_land(ax):
         else:
             lon, lat = zip(*points)
             ax.plot(lon, lat, color=BORDER, lw=0.5, zorder=0.5)
+
+
+def europe_map(ax, airports):
+    """Frame the airports, with land and sea underneath and no axes. The frame stays inside
+    the land outline (longitude -25 to 35, latitude 30 to 72), so a few far-off airports
+    (Canaries, Egypt) sit just off the edge."""
+    ax.set_xlim(max(airports.lon.min() - 2, -25), min(airports.lon.max() + 2, 35))
+    ax.set_ylim(max(airports.lat.min() - 1, 30), min(airports.lat.max() + 1, 72))
+    ax.set_aspect(1.5)
+    draw_land(ax)
+    ax.set_facecolor(SEA)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for side in ["top", "right", "bottom", "left"]:
+        ax.spines[side].set_visible(False)
+
+
+def straight_routes(ax, airports, pairs, colour, lw=0.4, alpha=0.45, zorder=1):
+    """One straight line per (origin, destination) pair, for the busy real-network maps
+    (network_map's curved, numbered lines are for the small test network)."""
+    for o, d in pairs:
+        ax.plot(airports.lon[[o, d]], airports.lat[[o, d]], color=colour, lw=lw, alpha=alpha,
+                zorder=zorder)
 
 
 def network_map(run, background=True):
@@ -145,7 +171,7 @@ def frame_map(ax, airports, background):
     ax.set_aspect(1 / np.cos(np.radians(lat.mean())))
     if background:
         draw_land(ax)
-        ax.set_facecolor("#f7fafc")                  # sea
+        ax.set_facecolor(SEA)
         ax.set_xticks([])
         ax.set_yticks([])
         for spine in ax.spines.values():

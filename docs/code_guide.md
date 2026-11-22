@@ -63,6 +63,7 @@ and 1 fewer on Sunday. Each scenario is compared with the first scenario on the 
 | `optimiser.py` | 7 | The fleet assignment model |
 | `rotation_checker.py` | 8 | Builds aircraft rotations from the assignment and flags problems |
 | `analysis.py`, `plots.py` | 9 | Runs the chain, KPIs, comparison with the baseline, sweeps, figures |
+| `style.py` | | Colours and layout for the slide figures: each colour has one meaning (grey kerosene, blue LH₂, purple LCH₄, green saving, rose extra cost) in a tint, main and ink shade; fixed plot areas so builds line up |
 | `validation.py` | 10 | Compares the model's rotations with Ryanair's real ones: aircraft per base, and whether each aircraft flies the same next flight |
 
 Module 4 (fleet stock-flow) isn't built yet: for now the scenario just says how many aircraft of each type are available.
@@ -75,7 +76,10 @@ Module 4 (fleet stock-flow) isn't built yet: for now the scenario just says how 
 | `scripts/run_one.py` | Runs one scenario, prints its results, saves its map and schedule |
 | `scripts/make_ryanair_data.py` | Cleans a month of EUROCONTROL flights (`data/ryanair_<days>d/flights_clean.csv`) and builds the model inputs for a stretch of real Ryanair days; not in git |
 | `scripts/compare_ryanair.py` | Model vs what Ryanair really flew: aircraft, flights and block hours per aircraft, aircraft per base, and how often the model's aircraft fly the same next flight |
-| `scripts/slide_figures.py` | Figures for the Michaelmas slides (`outputs/slides/`): Ryanair network and validation, fuel at airports, fuel mix, re-timing, time-space diagram |
+| `scripts/ryanair_checks.py` | Reruns the Ryanair validation with deliberately wrong settings (turn times, nights anywhere, a repeating day) to show the test can fail |
+| `scripts/validation_days.py` | Reruns the Ryanair validation on 14 tests (7 in September, 7 in June 2025; 1, 4 and 7 days): aircraft needed and aircraft per base, Ryanair vs model |
+| `scripts/lh2_results.py` | LH₂ on the real Ryanair day: airports × carbon price and airports × re-timing; per-flight costs and break-even; low / central / high scenarios. Figures: cost per km vs carbon price, flights on LH₂ vs airports (with re-timing and the scenarios' levers), central cost waterfall, CO₂ cut vs cost rise, maps of the low / central / high scenarios (`--plot-only` redraws) |
+| `scripts/slide_figures.py` | Figures that aren't results (`outputs/slides/`): Ryanair network map, time-space diagram, validation scatter (all test days) |
 | `tests/test_model.py` | `uv run pytest`. Basic behaviour, input checks, and checks that the answers are physically right (shifting the timetable, a repeated week, brute force on a small network) |
 
 ## Scenario settings

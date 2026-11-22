@@ -172,15 +172,9 @@ def legs_table(kept, airports, code):
     })
 
 
-def main():
-    """Build the model inputs for the chosen days: file, first day, number of days."""
-    path, date, days = sys.argv[1], sys.argv[2], int(sys.argv[3])
-    out = ROOT / "data" / f"ryanair_{days}d"
+def build(flights, airports, date, days, out):
+    """Write the model inputs for the chosen days to the folder out."""
     out.mkdir(parents=True, exist_ok=True)
-    airports = load_airports()
-    flights = load_flights(path)
-    flights.to_csv(out / "flights_clean.csv", index=False)
-
     kept = one_off_days(flights, airports, date, days).sort_values("dep_min")
     kept["leg_id"] = [f"R{i:05d}" for i in range(len(kept))]
     stations = airports_table(kept, airports, days)
@@ -199,6 +193,16 @@ def main():
     pd.read_csv(ROOT / "data" / "dummy_lcc" / "fuels.csv").to_csv(out / "fuels.csv", index=False)
     print(f"wrote {len(legs)} legs, {len(stations)} airports "
           f"({stations.base.sum()} with a night stop) to {out}")
+
+
+def main():
+    """Build the model inputs for the chosen days: file, first day, number of days."""
+    path, date, days = sys.argv[1], sys.argv[2], int(sys.argv[3])
+    out = ROOT / "data" / f"ryanair_{days}d"
+    out.mkdir(parents=True, exist_ok=True)
+    flights = load_flights(path)
+    flights.to_csv(out / "flights_clean.csv", index=False)
+    build(flights, load_airports(), date, days, out)
 
 
 if __name__ == "__main__":

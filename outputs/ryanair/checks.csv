@@ -1,0 +1,15 @@
+stretch,check,ryanair,model
+ryanair_1d,right settings (20-min turn),559,555
+ryanair_1d,15-min turn,559,552
+ryanair_1d,25-min turn,559,597
+ryanair_1d,30-min turn,559,665
+ryanair_1d,40-min turn,559,776
+ryanair_1d,nights anywhere,559,555
+ryanair_1d,day has to repeat,559,Infeasible
+ryanair_4d,right settings (20-min turn),513,510
+ryanair_4d,15-min turn,513,510
+ryanair_4d,25-min turn,513,Infeasible
+ryanair_4d,30-min turn,513,Infeasible
+ryanair_4d,40-min turn,513,Infeasible
+ryanair_4d,nights anywhere,513,510
+ryanair_4d,day has to repeat,513,Infeasible

@@ -8,8 +8,14 @@ from dataclasses import dataclass, replace
 
 import pandas as pd
 
-from . import (aircraft_performance, airport_capability, cost_revenue, network_builder,
-               optimiser, rotation_checker)
+from . import (
+    aircraft_performance,
+    airport_capability,
+    cost_revenue,
+    network_builder,
+    optimiser,
+    rotation_checker,
+)
 from .data_layer import Data, apply_overrides, delay_copies, load_data
 from .data_layer import validate as validate_data
 from .scenario_config import Scenario, validate
@@ -33,9 +39,11 @@ class Run:
     kpis: dict
 
 
-def run(sc: Scenario, data: Data = None) -> Run:
-    """Run one scenario through every module. Pass `data` to reuse tables already loaded
-    (or to try changed ones); otherwise they come from the scenario's data folder."""
+def prepare(sc: Scenario, data: Data = None):
+    """Everything before the optimiser: the data after the scenario's changes, fuel at each
+    airport, airport capacity, every (type, leg) with its costs, the cost of dropping each leg
+    and the daily cost of owning each aircraft type. Pass `data` to reuse tables already
+    loaded (or to try changed ones); otherwise they come from the scenario's data folder."""
     if data is None:
         data = load_data(sc.data_path)
     validate(sc, data)
@@ -50,7 +58,12 @@ def run(sc: Scenario, data: Data = None) -> Run:
     perf = cost_revenue.add_costs(perf, data, fuel, sc)
     drop = cost_revenue.drop_cost(data, sc)
     ownership = cost_revenue.ownership_per_day(data, sc)
+    return data, fuel, capacity, perf, drop, ownership
 
+
+def run(sc: Scenario, data: Data = None) -> Run:
+    """Run one scenario through every module (see prepare for `data`)."""
+    data, fuel, capacity, perf, drop, ownership = prepare(sc, data)
     net = network_builder.build_network(data, perf, sc.period_min, sc.repeat)
     result = optimiser.solve(net, perf, drop, ownership, capacity, sc)
     rotations, violations = rotation_checker.build_rotations(data, perf, result.assign,

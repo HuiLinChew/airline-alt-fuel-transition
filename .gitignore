@@ -15,3 +15,4 @@ outputs/ryanair/figures/gantt_*.png
 # per-flight and per-route LH2 results built from EUROCONTROL data (not to be shared)
 outputs/slides/8_lh2_per_flight.csv
 outputs/slides/9_lh2_routes.csv
+outputs/slides/4_example_day.csv

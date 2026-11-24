@@ -35,6 +35,7 @@ GUIDE = "#CBD5E1"         # faint guide lines (the scenarios' carbon prices)
 
 SIZE = (11, 6.2)                       # 16:9, fills most of a slide
 MAP_SIZE = (10, 8)                     # Europe maps, cropped to the map and its key
+HALF = (6.6, 4.9)                      # two charts across a slide
 LINE_FRAME = [0.105, 0.15, 0.745, 0.80]   # plot area with room on the right for line labels
 BAR_FRAME = [0.105, 0.15, 0.86, 0.80]     # plot area for bar charts
 # Fixed plot areas (not a tight crop) so figures that build on each other line up exactly
@@ -50,6 +51,14 @@ RC = {
 def figure(frame=LINE_FRAME, size=SIZE):
     """A new slide figure with one plot area at a fixed place."""
     plt.rcParams.update(RC)   # set here, as altfuel.plots sets its own style when imported
+    fig = plt.figure(figsize=size)
+    return fig, fig.add_axes(frame)
+
+
+def panel_figure(size, frame):
+    """A smaller chart for two or three on a slide: slightly smaller tick and axis labels, so
+    they come out about the same size as on a full-width chart once placed."""
+    plt.rcParams.update({**RC, "xtick.labelsize": 12.5, "ytick.labelsize": 12.5, "axes.labelsize": 13.5})
     fig = plt.figure(figsize=size)
     return fig, fig.add_axes(frame)
 

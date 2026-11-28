@@ -56,9 +56,9 @@ def figure(frame=LINE_FRAME, size=SIZE):
 
 
 def panel_figure(size, frame):
-    """A smaller chart for two or three on a slide: slightly smaller tick and axis labels, so
-    they come out about the same size as on a full-width chart once placed."""
-    plt.rcParams.update({**RC, "xtick.labelsize": 12.5, "ytick.labelsize": 12.5, "axes.labelsize": 13.5})
+    """A smaller chart for two or three on a slide. Text is set a little larger than on a
+    full-width chart, as the chart is shrunk to fit half a slide."""
+    plt.rcParams.update({**RC, "xtick.labelsize": 14.5, "ytick.labelsize": 14.5, "axes.labelsize": 15.5})
     fig = plt.figure(figsize=size)
     return fig, fig.add_axes(frame)
 

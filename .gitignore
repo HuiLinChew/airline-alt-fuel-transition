@@ -16,3 +16,11 @@ outputs/ryanair/figures/gantt_*.png
 outputs/slides/8_lh2_per_flight.csv
 outputs/slides/9_lh2_routes.csv
 outputs/slides/4_example_day.csv
+# slide decks, previews and drafts (rebuilt from the scripts; kept out of the repo)
+outputs/slides/*.pptx
+outputs/slides/*.pdf
+outputs/slides/mock/
+outputs/slides/bk-*.png
+# example timetables showing individual EUROCONTROL flights (not to be shared)
+outputs/slides/4_data_timetable.png
+outputs/slides/4_optimiser_timetable.png

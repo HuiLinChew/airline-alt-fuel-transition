@@ -438,7 +438,7 @@ def scenario_map(routes, name, with_key=True):
 
 # ---------- Panels: the same results, two or three to a slide ----------
 
-HALF_FRAME = [0.13, 0.17, 0.82, 0.79]
+HALF_FRAME = [0.155, 0.17, 0.80, 0.79]
 
 
 def carbon_price_panel(flights):
@@ -455,20 +455,20 @@ def carbon_price_panel(flights):
     for name, (x, _, _) in LEVERS.items():      # low, central and high carbon prices
         ax.axvline(x, ymax=0.9, color=s.GUIDE, lw=1, ls=(0, (2, 3)), zorder=1)
         ax.text(x, 13.5, name.capitalize(), ha="right" if x == 300 else "center", va="bottom",
-                fontsize=11.5, color=s.TEXT if name == "central" else s.MUTED,
+                fontsize=14, color=s.TEXT if name == "central" else s.MUTED,
                 fontweight="semibold" if name == "central" else "normal")
     ax.plot(price, kerosene, color=s.GREY, lw=2.6)
     ax.plot(price, lh2, color=s.BLUE, lw=2.6)
-    ax.text(8, kerosene[8] - 0.35, "Kerosene", color=s.GREY_INK, fontsize=12.5, fontweight="semibold", va="top")
-    ax.text(8, lh2[8] + 0.15, "LH₂", color=s.BLUE_INK, fontsize=12.5, fontweight="semibold", va="bottom")
+    ax.text(8, kerosene[8] - 0.35, "Kerosene", color=s.GREY_INK, fontsize=15, fontweight="semibold", va="top")
+    ax.text(8, lh2[8] + 0.15, "LH₂", color=s.BLUE_INK, fontsize=15, fontweight="semibold", va="bottom")
     y = np.interp(even, price, lh2)
     ax.scatter([even], [y], s=50, color=s.TEXT, zorder=5)
-    ax.text(even - 6, y + 0.3, f"Break-even\n≈ {even:.0f} $/t", fontsize=12, color=s.TEXT, ha="right", va="bottom",
+    ax.text(even - 6, y + 0.3, f"Break-even\n≈ {even:.0f} $/t", fontsize=14.5, color=s.TEXT, ha="right", va="bottom",
             linespacing=1.15)   # left of the point, clear of the scenario guides
     ax.set_xlim(0, 300); ax.set_ylim(8, 14)
     ax.set_xticks(range(0, 301, 100))
-    ax.set_xlabel("Carbon price ($ per t CO₂)", labelpad=8)
-    ax.set_ylabel("Cost per km, incl. carbon ($)", labelpad=8)
+    ax.set_xlabel("Carbon tax ($ per t CO₂)", labelpad=8)
+    ax.set_ylabel("Cost per km, incl. tax ($)", labelpad=8)
     s.finish(ax)
     s.save(fig, OUT / "8_panel_carbon_price.png")
 
@@ -483,9 +483,9 @@ def airports_panel(table, with_delays=False):
         x10, y10 = lh2_line(table, 10)
         x20, y20 = lh2_line(table, 20)
         ax.fill_between(x0, y0, y20, color=s.BLUE_TINT, lw=0)
-        ax.plot(x20, y20, color=s.BLUE_DARK, lw=2.6, label="≤ 20 min delay")
-        ax.plot(x10, y10, color=s.BLUE_MID, lw=2.6, label="≤ 10 min delay")
-    ax.plot(x0, y0, color=s.BLUE, lw=2.6, label="No delay")
+        ax.plot(x20, y20, color=s.BLUE_DARK, lw=2.6, label="≤ 20 min delay allowed")
+        ax.plot(x10, y10, color=s.BLUE_MID, lw=2.6, label="≤ 10 min delay allowed")
+    ax.plot(x0, y0, color=s.BLUE, lw=2.6, label="No delay allowed")
     _, central, minutes = LEVERS["central"]
     if with_delays:
         # label offsets (airports, % of flights), placed by eye
@@ -496,15 +496,15 @@ def airports_panel(table, with_delays=False):
             s.ring(ax, n, y, colours[m])
             dx, dy = place[name]
             label = f"Central: {y:.0f}%" if name == "central" else name.capitalize()
-            ax.text(n + dx, y + dy, label, fontsize=12, color=s.TEXT, va="top",
+            ax.text(n + dx, y + dy, label, fontsize=14, color=s.TEXT, va="top",
                     fontweight="semibold" if name == "central" else "normal")
     else:
         y = lh2_share(table, central, 0)
         s.ring(ax, central, y, s.BLUE_INK)
-        ax.text(central + 8, y - 2, f"{central} airports: {y:.0f}%", fontsize=12, color=s.TEXT, va="top")
+        ax.text(central + 8, y - 2, f"{central} airports: {y:.0f}%", fontsize=14, color=s.TEXT, va="top")
     if with_delays:
         handles, labels = ax.get_legend_handles_labels()
-        ax.legend(handles[::-1], labels[::-1], loc="upper left", frameon=False, fontsize=12, handlelength=1.4)
+        ax.legend(handles[::-1], labels[::-1], loc="upper left", frameon=False, fontsize=14, handlelength=1.4)
     ax.set_xlim(0, 208); ax.set_ylim(0, 100)
     ax.set_xticks([0, 50, 100, 150, 208], ["0", "50", "100", "150", "All"])
     ax.set_yticks(range(0, 101, 25), [f"{v}%" for v in range(0, 101, 25)])
@@ -545,6 +545,60 @@ def cost_panel(scenarios):
     s.save(fig, OUT / "9_panel_cost.png")
 
 
+def cost_steps_panel(scenarios):
+    """9a as a waterfall in two stages: the cost of switching without the carbon tax (to the
+    +x% subtotal), then the tax added, next to kerosene with the tax for comparison."""
+    fig, ax = s.panel_figure(s.HALF, [0.12, 0.17, 0.86, 0.72])
+    k0, kk, c = scenarios.loc["kerosene"], scenarios.loc["central kerosene"], scenarios.loc["central"]
+    bn = YEAR / 1e9
+    kerosene = total_cost(k0)
+    with_lh2 = total_cost(c) - c.carbon * bn
+    steps = [("Kerosene", kerosene, "total", s.GREY, s.GREY_INK),
+             ("LH₂\nfuel", (c.fuel - k0.fuel) * bn, "step", s.ROSE, s.ROSE_INK),
+             ("LH₂\naircraft", (c.aircraft_cost - k0.aircraft_cost) * bn, "step", s.ROSE, s.ROSE_INK),
+             ("With\nLH₂", with_lh2, "total", s.BLUE, s.BLUE_INK),
+             ("Carbon\ntax", c.carbon * bn, "step", s.ROSE, s.ROSE_INK),
+             ("LH₂ +\ntax", total_cost(c), "total", s.BLUE, s.BLUE_INK),
+             ("Kerosene\n+ tax", kerosene + kk.carbon * bn, "total", s.GREY, s.GREY_INK)]
+    level = 0
+    for i, (_, v, kind, colour, ink) in enumerate(steps):
+        if i == len(steps) - 1:
+            # kerosene + tax is only there to compare with, so an outline, not a step
+            ax.bar(i, v, width=0.64, fill=False, edgecolor=s.GREY_INK, lw=1.6, ls=(0, (4, 3)))
+            ax.text(i, v + 0.22, f"{v:.1f}", ha="center", fontsize=14, fontweight="semibold", color=ink)
+        elif kind == "total":
+            ax.bar(i, v, color=colour, width=0.64)
+            ax.text(i, v + 0.12, f"{v:.1f}", ha="center", fontsize=14, fontweight="semibold", color=ink)
+            level = v
+        else:
+            ax.bar(i, v, bottom=level, color=colour, width=0.64)
+            ax.text(i, level + v + 0.12, f"+{v:.2f}", ha="center", fontsize=13, fontweight="semibold", color=ink)
+            level += v
+        if i < len(steps) - 2:
+            ax.plot([i + 0.32, i + 0.68], [level, level], color=s.AXIS, lw=1, ls=(0, (2, 2)))
+
+    def bracket(x0, x1, y, text, ink):
+        """A bracket over two bars with the change between them on top."""
+        ax.plot([x0, x0, x1, x1], [y - 0.22, y, y, y - 0.22], color=ink, lw=1.4)
+        ax.text((x0 + x1) / 2, y + 0.08, text, ha="center", va="bottom", fontsize=16, fontweight="bold", color=ink)
+
+    # The two answers, and a line between the stages
+    ax.axvline(3.5, color=s.GUIDE, lw=1.2)
+    top = 19.9
+    ax.text(1.5, top, "Without carbon tax", ha="center", fontsize=14, color=s.MUTED)
+    ax.text(5, top, "With 200 $/t tax", ha="center", fontsize=14, color=s.MUTED)
+    kerosene_tax = kerosene + kk.carbon * bn
+    bracket(0, 3, with_lh2 + 0.8, f"+{100 * (with_lh2 / kerosene - 1):.1f}%", s.ROSE_INK)
+    bracket(5, 6, kerosene_tax + 0.85, f"−{100 * (1 - total_cost(c) / kerosene_tax):.1f}%", s.GREEN_INK)
+
+    ax.set_xticks(range(len(steps)), [st[0] for st in steps], fontsize=14)
+    ax.set_xlim(-0.5, len(steps) - 0.5); ax.set_ylim(12, 20.6)
+    ax.set_yticks(range(12, 19, 2))
+    ax.set_ylabel("Airline's cost ($bn per year)", labelpad=8)
+    s.finish(ax)
+    s.save(fig, OUT / "9_panel_cost_steps.png")
+
+
 def co2_panel(scenarios):
     """9b as half a slide."""
     fig, ax = s.panel_figure(s.HALF, HALF_FRAME)
@@ -558,18 +612,18 @@ def co2_panel(scenarios):
         points.append((name.capitalize(), 100 * saved / (k0.co2_t * YEAR), 100 * extra / today, extra / saved))
     slope = np.mean([c / x for _, x, c, _ in points])
     ax.plot([0, 100], [0, 100 * slope], color=s.AXIS, lw=1.4, ls=(0, (3, 3)))
-    ax.text(52, 52 * slope + 0.7, f"≈ {np.mean([p for *_, p in points]):.0f} $ per tonne CO₂", ha="right", fontsize=12, color=s.MUTED)
+    ax.text(52, 52 * slope + 0.7, f"≈ {np.mean([p for *_, p in points]):.0f} $ per tonne CO₂", ha="right", fontsize=14, color=s.MUTED)
     place = {"Low": (3, -0.5, "left"), "Central": (3, -1.0, "left"), "High": (-3, 1.0, "right")}
     for name, x, y, _ in points:
         s.ring(ax, x, y)
         dx, dy, ha = place[name]
-        ax.text(x + dx, y + dy, f"{name}: −{x:.0f}% CO₂, +{y:.1f}% cost", ha=ha, va="center", fontsize=12,
+        ax.text(x + dx, y + dy, f"{name}: −{x:.0f}% CO₂, +{y:.1f}% cost", ha=ha, va="center", fontsize=14,
                 color=s.TEXT, fontweight="semibold" if name == "Central" else "normal")
     ax.set_xlim(0, 100); ax.set_ylim(0, 18)
     ax.set_xticks(range(0, 101, 25), [f"{v}%" for v in range(0, 101, 25)])
     ax.set_yticks(range(0, 19, 6), [f"{v}%" for v in range(0, 19, 6)])
     ax.set_xlabel("Reduction in CO₂ emissions", labelpad=8)
-    ax.set_ylabel("Rise in operating cost (no carbon tax)", labelpad=8)
+    ax.set_ylabel("Cost rise without carbon tax", labelpad=8)
     s.finish(ax, "both")
     s.save(fig, OUT / "9_panel_co2.png")
 
@@ -670,6 +724,7 @@ def main():
     airports_panel(table)
     airports_panel(table, with_delays=True)
     cost_panel(scenarios)
+    cost_steps_panel(scenarios)
     co2_panel(scenarios)
     day = pd.read_csv(EXAMPLE) if EXAMPLE.exists() else example_day()
     timetable(day)

@@ -20,7 +20,7 @@ OUT = OUTPUT_DIR / "slides"
 VALIDATION = OUTPUT_DIR / "ryanair"
 BUBBLE = 14   # marker area per aircraft based at an airport (network map)
 MONTHS = {"Sep": ("September 2025", s.GREY_INK, s.GREY_INK),   # name, dot colour, label colour
-          "Jun": ("June 2025", s.APRICOT, s.APRICOT_INK)}
+          "Jun": ("June 2025", s.APRICOT_INK, s.APRICOT_INK)}
 
 
 def ryanair_network():
@@ -45,7 +45,7 @@ def ryanair_network():
                alpha=0.75, edgecolor="white", lw=1, zorder=3)
     for station in based.index[:6]:
         ax.annotate(station, (airports.lon[station], airports.lat[station]), xytext=(9, 7),
-                    textcoords="offset points", fontsize=12.5, color=s.TEXT, fontweight="semibold", zorder=4)
+                    textcoords="offset points", fontsize=19, color=s.TEXT, fontweight="semibold", zorder=4)
     plots.europe_map(ax, airports)
 
     # key under the map, so it hides no routes
@@ -54,8 +54,8 @@ def ryanair_network():
     for n in [5, 15, 30]:   # say "aircraft" once so the sizes read on their own (no title)
         ax.scatter([], [], s=n * BUBBLE, color=s.MUTED, alpha=0.75, edgecolor="white",
                    label=f"{n} aircraft" if n == 5 else f"{n}")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=5, frameon=False,
-              fontsize=12.5, handlelength=1.4, handletextpad=0.6, columnspacing=1.8, borderpad=0.8)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=3, frameon=False,
+              fontsize=19, handlelength=1.4, handletextpad=0.6, columnspacing=1.4, borderpad=0.8)
     s.save(fig, OUT / "1_ryanair_network.png", crop=True)
 
 
@@ -65,21 +65,22 @@ def validation_scatter():
     (model within 1% of Ryanair's aircraft) goes on the slide."""
     bases = pd.read_csv(VALIDATION / "validation_bases.csv")
     days = pd.read_csv(VALIDATION / "validation_days.csv")
-    fig, ax = s.figure([0.15, 0.14, 0.8, 0.82], size=(7, 6.6))   # square: both axes count aircraft
+    fig, ax = s.figure([0.17, 0.16, 0.78, 0.8], size=(5.3, 5.0))   # square: both axes count aircraft
     top = int(np.ceil(bases[["ryanair", "model"]].max().max() / 5) * 5) + 2
     ax.plot([0, top], [0, top], color=s.AXIS, lw=1.2, ls=(0, (3, 3)), zorder=1)
     # Most airports have the same counts in many tests, so dots sit on top of each other: nudge
     # September left and June right (by 0.25 of an aircraft) so both months stay visible
     for (month, (name, colour, ink)), nudge in zip(MONTHS.items(), [-0.25, 0.25]):
-        b = bases[bases.month == month]
-        ax.scatter(b.ryanair + nudge, b.model, s=34, color=colour, alpha=0.55, edgecolor="white",
-                   lw=0.6, zorder=2)
+        # each (Ryanair, model) pair drawn once, solid: overlapping see-through dots looked
+        # like a third, darker series
+        b = bases[bases.month == month].drop_duplicates(["ryanair", "model"])
+        ax.scatter(b.ryanair + nudge, b.model, s=42, color=colour, edgecolor="white", lw=0.6, zorder=2)
     # direct labels instead of a legend: one line per month, with its number of tests
     for i, (month, (name, colour, ink)) in enumerate(MONTHS.items()):
         y = top * (0.94 - 0.07 * i)
         ax.scatter([top * 0.05], [y], s=60, color=colour, zorder=3)
         ax.text(top * 0.09, y, f"{name}: {(days.month == month).sum()} tests", va="center",
-                fontsize=13.5, color=ink, fontweight="semibold")
+                fontsize=15, color=ink, fontweight="semibold")
     ax.set_xlim(0, top)
     ax.set_ylim(0, top)
     ax.set_xlabel("Aircraft based at each airport: Ryanair", labelpad=10)

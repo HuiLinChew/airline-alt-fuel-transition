@@ -3,7 +3,7 @@
 Ideas and to-dos not built yet, roughly in priority order. Sources for anything already
 built are in `methods.md`.
 
-## Priorities after the 12 Nov 2026 meeting (Maria, Peter)
+## Priorities (November 2026)
 
 The project has three parts, also the three parts of the presentation: **network** (which
 aircraft fly which routes; built), **schedule** (built in part) and **fleet turnover** (the
@@ -14,7 +14,7 @@ end-of-year goal, not for this presentation). Tankering is unlikely to be built.
 | 1 | **Validate against Ryanair:** a real Ryanair-like network and schedule, and check the model's kerosene baseline looks like what Ryanair does. Schedule data from OpenSky / EUROCONTROL (research access); check a site's terms before scraping | Next term (start over Christmas if data arrives) |
 | 2 | **Flip the model: fleet in, schedule out.** Given the aircraft an airline has, output a realistic, cost-saving or profit-maximising schedule. Partly possible now (candidate flights + fleet limit + `allow_drop` + re-timing = which flights to fly and when, for most profit); a full version needs passengers per route and candidate departure times (schedule step 2 above) | Next term |
 | 3 | **Fleet turnover** (stock model, below): the end-of-year goal | Lent–Easter |
-| 4 | Ask Anil how airlines plan schedules and fleets (meeting over Christmas) | Christmas |
+| 4 | Ask an airline contact how airlines plan schedules and fleets | Christmas |
 
 Presentation: the main research question big and bold; then "as a first step, this is what I
 did in Michaelmas"; a future-work slide (Gantt chart of the plan). TMR due Wednesday of week 0.
@@ -61,7 +61,7 @@ shuttle (longest route between two hydrogen airports), in every case tested.
 | Absorption factor | Overflow at a capacity-limited airport rerouted (Hasan) | Capacity is currently check or hard limit only |
 | Weekly schedules | Use `period_min: 10080` with real weekly timetables | Already supported and tested |
 
-## From the 5 Nov 2026 meeting
+## Earlier notes (November 2026)
 
 ### Schedule optimisation (not just assignment)
 
@@ -135,9 +135,9 @@ so there is no hub. Needs:
   a wave only matters if passengers connect;
 - an LH₂ question this would answer: does LH₂'s longer turn break the wave (aircraft
   miss the outbound bank) and how much wave length it needs.
-Ask Anil: wave length and number at Dubai, minimum connection time.
+Ask the airline contact: wave length and number at the hub, minimum connection time.
 
-### Questions for Anil (Emirates)
+### Questions for an airline contact
 
 - Hubs: where do airlines base aircraft, and how often must an aircraft return to base?
 - Waves at the hub: how many a day, how long, minimum connection time?
